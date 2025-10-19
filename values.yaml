@@ -1,0 +1,109 @@
+airflow-pvc:
+  pvc:
+    dags:
+      name: airflow-dags-pvc
+      storage: 1Gi
+      hostPath: /Users/jpaulraj/datamesh-ocplocal/airflow-data/dags
+    logs:
+      name: airflow-logs-pvc
+      storage: 1Gi
+      hostPath: /Users/jpaulraj/datamesh-ocplocal/airflow-data/logs
+    jupyterworkspace:
+      name: jupyter-workspace-pvc
+      storage: 1Gi
+      hostPath: /Users/jpaulraj/datamesh-ocplocal/jupyter-data/workspace
+
+airflow:
+  image:
+    repository: quay.io/jpaulraj_se_jboss/airflow
+    tag: "3.3"
+    pullPolicy: IfNotPresent
+superset:
+  image:
+    repository: apache/superset
+    tag: 3.0.4
+    pullPolicy: IfNotPresent
+# trino:
+#   image:
+#     repository: quay.io/jpaulraj_se_jboss/trino
+#     tag: "1.0"
+#     pullPolicy: IfNotPresent
+trino-cluster:
+  image:
+    repository: quay.io/jpaulraj_se_jboss/trino
+    tag: "1.0"
+    pullPolicy: IfNotPresent
+
+jupyter:
+  image:
+    repository: quay.io/jpaulraj_se_jboss/jupyter
+    tag: "1.4"
+    # repository: default-route-openshift-image-registry.apps-crc.testing/datamesh/datascience-notebook
+    # tag: latest
+    pullPolicy: IfNotPresent
+
+marquez:
+  image:
+    repository: marquezproject/marquez
+    tag: latest
+    pullPolicy: IfNotPresent
+marquezWeb:
+  image:
+    repository: marquezproject/marquez-web
+    tag: latest
+    pullPolicy: IfNotPresent
+
+minio:
+  image:
+    repository: minio/minio
+    tag: RELEASE.2025-07-23T15-54-02Z # helm trucate 0, add it in string literal
+    pullPolicy: IfNotPresent
+
+postgres:
+  image:
+    repository: quay.io/osclimate/postgresql-13
+    tag: 1-101
+    pullPolicy: IfNotPresent
+postgres14:
+  image:
+    repository: postgres
+    tag: 14
+    pullPolicy: IfNotPresent
+hive-metastore:
+  image:
+    repository: quay.io/osclimate/hive-metastore
+    tag: latest
+
+    pullPolicy: IfNotPresent
+hive-metastore-db:
+  image:
+    # repository: default-route-openshift-image-registry.apps-crc.testing/datamesh/postgresql-13
+    # tag: 1-101
+    repository: postgres
+    tag: 14
+    pullPolicy: IfNotPresent
+# localstack:
+#   image:
+#     repository: default-route-openshift-image-registry.apps-crc.testing/datamesh/localstack
+#     tag: 2.3
+
+# aws-cli:
+#   image:
+#     repository: default-route-openshift-image-registry.apps-crc.testing/datamesh/aws-cli
+#     tag: 2.15.1
+postgresMarquez:
+  image:
+    repository: quay.io/osclimate/postgresql-13
+    tag: 1-101
+    pullPolicy: IfNotPresent
+
+supersetpostgres:
+  image:
+    repository: quay.io/osclimate/postgresql-13
+    tag: 1-101
+    pullPolicy: IfNotPresent
+dbt:
+  image:
+    repository: quay.io/osclimate/osclimate-dbt
+    tag: "3.6"
+    pullPolicy: IfNotPresent

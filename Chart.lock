@@ -1,0 +1,33 @@
+dependencies:
+- name: postgres
+  repository: file://charts/postgres
+  version: 0.1.0
+- name: hive-metastore-db
+  repository: file://charts/hive-metastore-db
+  version: 0.1.0
+- name: airflow
+  repository: file://charts/airflow
+  version: 0.1.0
+- name: minio
+  repository: file://charts/minio
+  version: 0.1.0
+- name: jupyter
+  repository: file://charts/jupyter
+  version: 0.1.0
+- name: datalineage
+  repository: file://charts/datalineage
+  version: 0.1.0
+- name: superset
+  repository: file://charts/superset
+  version: 0.1.0
+- name: hive-metastore
+  repository: file://charts/hive-metastore
+  version: 0.1.0
+- name: trino-cluster
+  repository: file://charts/trino-cluster
+  version: 0.1.0
+- name: dbt
+  repository: file://charts/dbt
+  version: 0.1.0
+digest: sha256:77e45071e27d264eea6cc5f0cf6ce84df23f3811c556ba9b2e01e77608fdf160
+generated: "2025-10-15T16:55:38.66915-05:00"

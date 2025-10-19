@@ -1,0 +1,16 @@
+{{- if .Values.persistence.enabled }}
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: minio-pv
+  labels:
+    app: minio
+spec:
+  capacity:
+    storage: {{ .Values.persistence.size }}
+  accessModes: {{ toYaml .Values.persistence.accessModes | nindent 2 }}
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: manual
+  hostPath:
+    path: {{ .Values.persistence.path }}
+{{- end }}

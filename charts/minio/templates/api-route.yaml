@@ -1,0 +1,15 @@
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: minio-api
+  labels:
+    app: minio
+spec:
+  to:
+    kind: Service
+    name: minio
+  port:
+    targetPort: {{ .Values.service.ports.api }}
+  tls:
+    termination: edge
+    insecureEdgeTerminationPolicy: Allow

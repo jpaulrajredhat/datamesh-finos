@@ -1,0 +1,86 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}-hive-metastore
+  labels:
+    app: hive-metastore
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: hive-metastore
+  template:
+    metadata:
+      labels:
+        app: hive-metastore
+    spec:
+      volumes:
+      - name: hadoop-config
+        emptyDir: {}
+      - name: hive-config
+        emptyDir: {}
+      - name: log4j-config
+        configMap:
+          name: hive-metastore-logging
+      # ===== Init container to wait for Postgres =====
+      initContainers:
+        - name: wait-for-db
+          image: busybox:1.36
+          command:
+            - sh
+            - -c
+            - |
+              echo "Waiting for Postgres at hive-metastore-db:5432..."
+              until nc -z -v -w30 hive-metastore-db 5432; do
+                echo "Postgres is unavailable - sleeping"
+                sleep 5
+              done
+              echo "Postgres is up - continuing"
+      containers:
+      - name: hive-metastore
+        image: {{ .Values.image.repository }}:{{ .Values.image.tag }}
+        imagePullPolicy: {{ .Values.image.pullPolicy }}
+        env:
+        - name: S3_ENDPOINT_URL
+          value: 'http://minio:9000'
+        - name: S3_PREFIX
+          value: data
+        - name: S3_BUCKET
+          value: mortgage
+        - name: AWS_ACCESS_KEY_ID
+          value: minioAdmin
+        - name: AWS_SECRET_ACCESS_KEY
+          value: minio1234
+        - name: DATABASE_HOST
+          value: "hive-metastore-db.datamesh.svc.cluster.local"
+        - name: DATABASE_DB
+          value: "hivemetadb"
+        - name: DATABASE_PORT
+          value: "5432"
+        - name: DATABASE_USER
+          value: "hive"
+        - name: DATABASE_PASSWORD
+          value: "hivemeta123$"
+
+        - name: POSTGRES_DB
+          value: hivemetadb
+        - name: POSTGRES_HOST
+          value: hive-metastore-db
+        - name: POSTGRES_PASSWORD
+          value: hivemeta123$
+        - name: POSTGRES_PORT
+          value: "5432"
+        - name: POSTGRES_USER
+          value: hive
+
+        ports:
+        - name: thrift
+          containerPort: 9083
+        volumeMounts:
+        - name: hadoop-config
+          mountPath: /opt/hadoop/etc/hadoop
+        - name: hive-config
+          mountPath: /opt/hive-metastore/conf
+        - name: log4j-config
+          mountPath: /opt/hive-metastore/conf/metastore-log4j2.properties
+          subPath: metastore-log4j2.properties

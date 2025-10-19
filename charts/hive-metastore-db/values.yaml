@@ -1,0 +1,14 @@
+image:
+  repository: postgres
+  tag: "14"
+  pullPolicy: IfNotPresent
+
+postgres:
+  db: hivemetadb
+  user: hive
+  pass: hivemeta123$
+  admin: hivemeta123$
+
+persistence:
+  enabled: false # false = use emptyDir, true = use PVC
+  size: 1Gi

@@ -1,0 +1,23 @@
+image:
+  repository: bitnami/postgresql
+  tag: 15
+  pullPolicy: IfNotPresent
+
+postgres:
+  db: airflow
+  user: airflow
+  pass: airflow123$
+  admin: airflow123$
+  port: 5432
+  # postgres:
+  # image: bitnami/postgresql:15
+  # image: quay.io/osclimate/postgresql-13:1-101
+  # db: airflow
+  # user: airflow
+  # password: airflow123$
+  # port: 5432
+  # storage:
+  #   size: 1Gi
+  #   path: /Users/jpaulraj/datemesh-ocplocal/airflow-data/postgres
+pv:
+  enabled: false

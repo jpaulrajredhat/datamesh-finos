@@ -1,0 +1,58 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}-hive-metastore-db
+  labels:
+    app: hive-metastore-db
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: hive-metastore-db
+  template:
+    metadata:
+      labels:
+        app: hive-metastore-db
+    spec:
+      containers:
+      - name: postgres
+        image: {{ .Values.image.repository }}:{{ .Values.image.tag }}
+        imagePullPolicy: {{ .Values.image.pullPolicy }}
+        ports:
+        - containerPort: 5432
+        env:
+
+        - name: AWS_ACCESS_KEY_ID
+          value: "minioAdmin"
+        - name: AWS_SECRET_ACCESS_KEY
+          value: "minio1234"
+        - name: POSTGRESQL_ADMIN_PASSWORD
+          value: "hivemeta123$"
+        - name: POSTGRESQL_DATABASE
+          value: "hivemetadb"
+        - name: POSTGRESQL_USER
+          value: "hive"
+        - name: POSTGRESQL_PASSWORD
+          value: "hivemeta123$"
+
+        - name: POSTGRES_DB
+          value: "hivemetadb"
+        - name: POSTGRES_HOST
+          value: "hive-metastore-db"
+        - name: POSTGRES_PASSWORD
+          value: hivemeta123$
+        - name: POSTGRES_PORT
+          value: "5432"
+        - name: POSTGRES_USER
+          value: "hive"
+        volumeMounts:
+        - mountPath: /var/lib/postgresql/data
+          name: postgres-data
+      volumes:
+      - name: postgres-data
+        {{- if .Values.persistence.enabled }}
+        persistentVolumeClaim:
+          claimName: hive-metastore-db-postgres-pvc
+        {{- else }}
+        emptyDir: {}
+        {{- end }}

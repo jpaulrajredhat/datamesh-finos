@@ -1,0 +1,55 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: trino-worker
+spec:
+  replicas: {{ .Values.worker.replicas }}
+  selector:
+    matchLabels:
+      app: trino-worker
+  template:
+    metadata:
+      labels:
+        app: trino-worker
+    spec:
+      serviceAccountName: trino-sa
+      {{- if .Values.securityContext.enabled }}
+      securityContext:
+        fsGroup: {{ .Values.securityContext.fsGroup }}
+      {{- end }}
+      containers:
+      - name: trino-worker
+        image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+        imagePullPolicy: {{ .Values.image.pullPolicy }}
+        ports:
+        - containerPort: {{ .Values.service.port }}
+        env:
+          {{- range $key, $value := .Values.env }}
+          - name: {{ $key }}
+            value: '{{ $value }}'
+          {{- end }}
+        resources:
+          {{- toYaml .Values.worker.resources | nindent 10 }}
+        volumeMounts:
+        - name: config-volume
+          mountPath: /etc/trino
+        - name: catalog-iceberg
+          mountPath: /etc/trino/catalog
+        - name: trino-data
+          mountPath: /data/trino
+      volumes:
+        - name: config-volume
+          configMap:
+            name: trino-config
+            items:
+              - key: jvm.config
+                path: jvm.config
+              - key: config.properties.worker
+                path: config.properties
+              - key: node.properties
+                path: node.properties
+        - name: catalog-iceberg
+          configMap:
+            name: trino-catalog
+        - name: trino-data
+          emptyDir: {}

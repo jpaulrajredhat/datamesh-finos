@@ -1,0 +1,70 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: minio
+  labels:
+    app: minio
+spec:
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels:
+      app: minio
+  template:
+    metadata:
+      labels:
+        app: minio
+    spec:
+      volumes:
+      {{- if .Values.persistence.pvc }}
+      - name: minio-storage
+        persistentVolumeClaim:
+          claimName: minio-pvc
+      {{- else }}
+      - name: minio-storage
+        emptyDir: {}
+      {{- end }}
+      containers:
+      - name: minio
+        image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+        imagePullPolicy: {{ .Values.image.pullPolicy }}
+        args:
+        - server
+        - /data
+        - --console-address=:{{ .Values.service.ports.console }}
+        volumeMounts:
+        - name: minio-storage
+          mountPath: /data
+        env:
+        - name: MINIO_ROOT_USER
+          value: {{ .Values.auth.rootUser | quote }}
+        - name: MINIO_ROOT_PASSWORD
+          value: {{ .Values.auth.rootPassword | quote }}
+        - name: MINIO_MEMORY
+          value: "4GB"
+        ports:
+        - containerPort: {{ .Values.service.ports.api }}
+          protocol: TCP
+        - containerPort: {{ .Values.service.ports.console }}
+          protocol: TCP
+        resources:
+          limits:
+            memory: "6Gi"
+            cpu: "2"
+          requests:
+            memory: "4Gi"
+            cpu: "1"
+      - name: configure-mc
+        image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+        command:
+        - /bin/sh
+        - -c
+        - |
+          until curl -s http://localhost:{{ .Values.service.ports.api }}/minio/health/live; do
+            echo "Waiting for MinIO..."
+            sleep 2
+          done
+          mc alias set local http://localhost:{{ .Values.service.ports.api }} {{ .Values.auth.rootUser }} {{ .Values.auth.rootPassword }}
+          {{- range .Values.buckets }}
+          mc mb --ignore-existing local/{{ . }}
+          {{- end }}
+          tail -f /dev/null

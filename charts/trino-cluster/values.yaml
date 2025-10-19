@@ -1,0 +1,61 @@
+image:
+  repository: quay.io/osclimate/trino
+  tag: latest
+  pullPolicy: IfNotPresent
+
+coordinator:
+  replicas: 1
+  resources:
+    requests:
+      cpu: 1
+      memory: 2Gi
+    limits:
+      cpu: 2
+      memory: 4Gi
+
+worker:
+  replicas: 2
+  resources:
+    requests:
+      cpu: 2
+      memory: 4Gi
+    limits:
+      cpu: 4
+      memory: 6Gi
+
+service:
+  type: ClusterIP
+  port: 8080
+
+config:
+  node.environment: production
+  discovery-server.enabled: true
+  http-server.http.port: 8080
+  coordinator: true
+  node-scheduler.include-coordinator: false
+  query.max-memory: 5GB
+  query.max-memory-per-node: 1GB
+networkPolicy:
+  enabled: false
+  coordinatorPort: 8080
+route:
+  enabled: true
+  # host: trino.apps.example.com # change to your OpenShift wildcard DNS
+  host: ""
+  tls: false # or false if you don’t want TLS
+catalogs:
+  iceberg:
+    enabled: true
+    restUri: http://iceberg-rest:8181
+    warehouse: s3://warehouse/
+    s3Endpoint: http://minio:9000
+    s3PathStyleAccess: true
+
+env:
+  AWS_ACCESS_KEY_ID: minioAdmin
+  AWS_SECRET_ACCESS_KEY: minio1234
+  AWS_REGION: us-east-1
+securityContext:
+  enabled: false
+  fsGroup: 1000
+  runAsUser: 1000

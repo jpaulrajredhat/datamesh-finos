@@ -1,0 +1,13 @@
+{{- if .Values.pv.enabled }}
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: postgres-pvc
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: {{ .Values.postgres.storage.size }}
+  storageClassName: crc-csi-hostpath-provisioner
+{{- end }}
